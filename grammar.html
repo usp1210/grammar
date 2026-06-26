@@ -1,0 +1,554 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grammar Lab — Grammar & Writing Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EAF4F1;
+    --card:#FFFFFF;
+    --grape:#5B8DEF;
+    --grape-dark:#3f6fcc;
+    --sun:#FFCE3D;
+    --coral:#FF6B9D;
+    --mint:#21C0A8;
+    --sky:#4DABF7;
+    --ink:#22324A;
+    --ink-soft:#5f7088;
+    --good:#21C0A8;
+    --bad:#FF6B6B;
+    --r:22px;
+    --shadow:0 10px 0 rgba(34,50,74,.10);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"Nunito",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255,206,61,.20), transparent 38%),
+      radial-gradient(circle at 88% 6%, rgba(255,107,157,.18), transparent 40%),
+      radial-gradient(circle at 50% 100%, rgba(33,192,168,.18), transparent 45%),
+      var(--bg);
+    min-height:100vh;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:26px 18px 70px}
+
+  /* ---------- Hero ---------- */
+  header{text-align:center;margin:8px 0 26px}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--ink);color:#fff;font-family:"Fredoka";font-weight:500;
+    padding:7px 16px;border-radius:999px;font-size:.85rem;letter-spacing:.5px;
+    text-transform:uppercase;
+  }
+  .badge .dot{width:9px;height:9px;border-radius:50%;background:var(--sun);
+    box-shadow:0 0 0 3px rgba(255,206,61,.35)}
+  h1{
+    font-family:"Fredoka";font-weight:700;line-height:.95;
+    font-size:clamp(2.6rem,9vw,4.6rem);margin:14px 0 6px;letter-spacing:-1px;
+  }
+  h1 .pop{color:var(--grape);position:relative;display:inline-block}
+  h1 .pop::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:14px;
+    background:var(--sun);z-index:-1;border-radius:8px;transform:rotate(-1.2deg)}
+  .tag{color:var(--ink-soft);font-weight:700;font-size:clamp(1rem,3.5vw,1.2rem);margin:0}
+
+  /* ---------- Level toggle ---------- */
+  .levels{display:flex;justify-content:center;gap:10px;margin:22px 0 6px;flex-wrap:wrap}
+  .level{
+    font-family:"Fredoka";font-weight:600;font-size:1rem;cursor:pointer;
+    border:3px solid var(--ink);background:#fff;color:var(--ink);
+    padding:10px 20px;border-radius:999px;transition:transform .08s, background .15s;
+  }
+  .level:hover{transform:translateY(-2px)}
+  .level[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .wordcount{text-align:center;color:var(--ink-soft);font-weight:700;font-size:.9rem;margin-top:8px}
+
+  /* ---------- Game picker ---------- */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:26px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  .game-card{
+    text-align:left;cursor:pointer;border:none;font:inherit;color:var(--ink);
+    background:var(--card);border-radius:var(--r);padding:22px;
+    box-shadow:var(--shadow);transition:transform .1s ease, box-shadow .1s ease;
+    border:3px solid var(--ink);position:relative;overflow:hidden;
+  }
+  .game-card:hover{transform:translateY(-4px);box-shadow:0 14px 0 rgba(34,50,74,.12)}
+  .game-card:active{transform:translateY(0);box-shadow:0 6px 0 rgba(34,50,74,.12)}
+  .game-card .ic{font-size:2.4rem;display:block;margin-bottom:10px}
+  .game-card h3{font-family:"Fredoka";font-weight:600;font-size:1.35rem;margin:0 0 4px}
+  .game-card p{margin:0;color:var(--ink-soft);font-weight:600;font-size:.92rem}
+  .game-card .stripe{position:absolute;top:0;left:0;right:0;height:8px}
+  .c1 .stripe{background:var(--coral)} .c2 .stripe{background:var(--sky)}
+  .c3 .stripe{background:var(--mint)} .c4 .stripe{background:var(--sun)}
+
+  /* ---------- Game stage ---------- */
+  .stage{display:none}
+  .stage.on{display:block;animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .back{font-family:"Fredoka";font-weight:600;cursor:pointer;border:3px solid var(--ink);
+    background:#fff;color:var(--ink);padding:9px 16px;border-radius:999px}
+  .back:hover{background:var(--ink);color:#fff}
+  .score{font-family:"Fredoka";font-weight:600;font-size:1.05rem;background:#fff;
+    border:3px solid var(--ink);border-radius:999px;padding:8px 16px;display:flex;gap:6px;align-items:center}
+  .panel{background:var(--card);border:3px solid var(--ink);border-radius:var(--r);
+    box-shadow:var(--shadow);padding:26px;min-height:300px}
+  .gtitle{font-family:"Fredoka";font-weight:600;font-size:1.5rem;margin:0 0 4px}
+  .ghint{color:var(--ink-soft);font-weight:700;margin:0 0 20px;font-size:.95rem}
+
+  /* prompt */
+  .prompt{text-align:center;padding:14px 6px 22px}
+  .prompt .small{color:var(--ink-soft);font-weight:800;text-transform:uppercase;letter-spacing:1px;font-size:.78rem}
+  .prompt .sentence{font-family:"Fredoka";font-weight:600;font-size:clamp(1.3rem,5vw,1.9rem);margin:12px 0;line-height:1.4}
+  .prompt .sentence .hl{color:#fff;background:var(--grape);padding:2px 12px;border-radius:10px;
+    box-shadow:0 4px 0 var(--grape-dark);display:inline-block}
+  .prompt .blank{color:var(--coral);font-weight:700}
+
+  /* choice buttons */
+  .choices{display:grid;gap:12px}
+  .choice{font:inherit;font-weight:700;font-size:1.05rem;text-align:left;cursor:pointer;
+    background:#EFF5FF;border:3px solid var(--ink);border-radius:16px;padding:15px 18px;
+    color:var(--ink);transition:transform .07s, background .12s}
+  .choice:hover:not(:disabled){transform:translateX(4px);background:#E3EeFF}
+  .choice:disabled{cursor:default}
+  .choice.right{background:var(--good);border-color:#159c87;color:#fff}
+  .choice.wrong{background:var(--bad);border-color:#d94c4c;color:#fff}
+  .why{background:#FFF7DC;border:3px solid var(--ink);border-radius:14px;padding:12px 16px;
+    font-weight:700;margin-top:16px;font-size:.98rem;line-height:1.4}
+  .why b{font-family:"Fredoka";font-weight:600}
+
+  /* sentence builder */
+  .build-area{display:flex;flex-direction:column;gap:18px}
+  .answer-row{min-height:64px;border:3px dashed #b9c6da;border-radius:16px;padding:10px;
+    display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;background:#F7FAFF}
+  .answer-row.done{border-style:solid;border-color:var(--good);background:#E9FbF6}
+  .bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .word-tile{font:inherit;font-family:"Fredoka";font-weight:600;font-size:1.05rem;cursor:pointer;
+    border:3px solid var(--ink);border-radius:12px;padding:8px 14px;background:var(--sun);color:var(--ink);
+    box-shadow:0 4px 0 rgba(34,50,74,.2);transition:transform .07s}
+  .word-tile:hover{transform:translateY(-2px)}
+  .word-tile:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(34,50,74,.2)}
+  .word-tile.placed{background:#fff}
+  .word-tile.locked{background:var(--mint);color:#fff;cursor:default;box-shadow:0 4px 0 #159c87}
+
+  /* shared controls */
+  .controls{display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+  .btn{font-family:"Fredoka";font-weight:600;font-size:1.05rem;cursor:pointer;border:3px solid var(--ink);
+    border-radius:999px;padding:12px 26px;background:var(--grape);color:#fff;box-shadow:0 6px 0 var(--grape-dark);
+    transition:transform .07s, box-shadow .07s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 0 var(--grape-dark)}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--grape-dark)}
+  .btn.ghost{background:#fff;color:var(--ink);box-shadow:0 6px 0 rgba(34,50,74,.15)}
+  .btn:disabled{opacity:.4;cursor:default;transform:none;box-shadow:0 6px 0 var(--grape-dark)}
+
+  .feedback{text-align:center;font-family:"Fredoka";font-weight:600;font-size:1.3rem;min-height:1.6em;margin-top:18px}
+  .feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)}
+  .progress{height:12px;background:#D9E6F5;border:3px solid var(--ink);border-radius:999px;overflow:hidden;margin-bottom:20px}
+  .progress span{display:block;height:100%;background:var(--coral);width:0;transition:width .3s}
+
+  /* win screen */
+  .win{text-align:center;padding:30px 10px}
+  .win .em{font-size:4rem}
+  .win h3{font-family:"Fredoka";font-weight:700;font-size:2rem;margin:10px 0 4px}
+  .win p{color:var(--ink-soft);font-weight:700;font-size:1.15rem;margin:0 0 8px}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+  footer{text-align:center;color:var(--ink-soft);font-weight:700;font-size:.85rem;margin-top:34px}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="badge"><span class="dot"></span>Grammar &amp; Writing Games</span>
+    <h1>Grammar <span class="pop">Lab</span></h1>
+    <p class="tag">Build better sentences by playing. Pick a level, then pick a game!</p>
+
+    <div class="levels" role="group" aria-label="Choose a level">
+      <button class="level" data-level="elementary" aria-pressed="true">🌱 Elementary</button>
+      <button class="level" data-level="middle" aria-pressed="false">🚀 Middle School</button>
+    </div>
+    <p class="wordcount" id="wordcount"></p>
+  </header>
+
+  <!-- GAME PICKER -->
+  <section id="menu" class="grid">
+    <button class="game-card c1" data-game="pos">
+      <span class="stripe"></span><span class="ic">🏷️</span>
+      <h3>Parts of Speech</h3><p>Spot the noun, verb, adjective, and more.</p>
+    </button>
+    <button class="game-card c2" data-game="fix">
+      <span class="stripe"></span><span class="ic">🔧</span>
+      <h3>Fix It</h3><p>Find the sentence that's written correctly.</p>
+    </button>
+    <button class="game-card c3" data-game="build">
+      <span class="stripe"></span><span class="ic">🧱</span>
+      <h3>Sentence Builder</h3><p>Tap the words in order to build the sentence.</p>
+    </button>
+    <button class="game-card c4" data-game="tricky">
+      <span class="stripe"></span><span class="ic">🎯</span>
+      <h3>Tricky Words</h3><p>Pick the right word: their/there, to/too, and friends.</p>
+    </button>
+  </section>
+
+  <!-- GAME STAGE -->
+  <section id="stage" class="stage">
+    <div class="topbar">
+      <button class="back" id="backBtn">← All games</button>
+      <div class="score">⭐ <span id="scoreVal">0</span></div>
+    </div>
+    <div class="panel" id="panel"></div>
+  </section>
+
+  <footer>Made for curious sentence builders ✍️</footer>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+/* ============ GAME DATA (injected) ============ */
+const DATA = /*__DATA__*/{"elementary":{"pos":[{"pos":"noun","s":"The {dog} barked loudly."},{"pos":"verb","s":"She {runs} to school every morning."},{"pos":"adjective","s":"The {happy} child smiled."},{"pos":"adverb","s":"He sang the song {softly}."},{"pos":"pronoun","s":"{She} likes ice cream."},{"pos":"noun","s":"My {teacher} is very kind."},{"pos":"verb","s":"They {play} in the park."},{"pos":"adjective","s":"We saw a {tall} tree."},{"pos":"adverb","s":"The turtle moved {slowly}."},{"pos":"pronoun","s":"Can {you} help me?"},{"pos":"noun","s":"The {sun} is bright today."},{"pos":"verb","s":"I {eat} breakfast every day."},{"pos":"adjective","s":"That was a {funny} joke."},{"pos":"adverb","s":"She spoke {quietly} in the library."},{"pos":"pronoun","s":"{We} won the game."},{"pos":"noun","s":"A {bird} sat on the fence."},{"pos":"verb","s":"The dog {jumps} over the log."},{"pos":"adjective","s":"The {cold} water felt nice."},{"pos":"adverb","s":"He ran {quickly} to the bus."},{"pos":"pronoun","s":"{They} are my best friends."},{"pos":"noun","s":"My {brother} loves pizza."},{"pos":"verb","s":"We {sing} songs in class."},{"pos":"adjective","s":"She wore a {red} hat."},{"pos":"adverb","s":"The baby slept {peacefully}."},{"pos":"pronoun","s":"This gift is for {me}."},{"pos":"noun","s":"The {flower} smells sweet."},{"pos":"verb","s":"Birds {fly} in the sky."},{"pos":"adjective","s":"It was a {sunny} day."},{"pos":"adverb","s":"He finished his work {early}."},{"pos":"pronoun","s":"{It} is raining outside."},{"pos":"noun","s":"The {boy} kicked the ball."},{"pos":"verb","s":"She {reads} every night."}],"fix":[{"correct":"We went to the park on Saturday.","w1":"we went to the park on saturday.","w2":"We went to the park on Saturday","why":"Begin with a capital letter, capitalize the day \"Saturday,\" and end with a period."},{"correct":"Do you like apples?","w1":"do you like apples?","w2":"Do you like apples.","why":"A question starts with a capital letter and ends with a question mark."},{"correct":"The dogs are barking.","w1":"The dogs is barking.","w2":"the dogs are barking","why":"Use \"are\" with a plural subject like \"dogs,\" and end with a period."},{"correct":"I have two cats.","w1":"i have two cats.","w2":"I have too cats.","why":"Capitalize \"I,\" and \"two\" is the number 2."},{"correct":"She ran quickly.","w1":"She ran quick.","w2":"she ran quickly","why":"Use the adverb \"quickly\" to tell how she ran."},{"correct":"My birthday is in June.","w1":"My birthday is in june.","w2":"My birthday is in June","why":"Capitalize the month \"June\" and end with a period."},{"correct":"He is my best friend.","w1":"he is my best friend.","w2":"He is my best friend","why":"Start with a capital letter and finish with a period."},{"correct":"Where are my shoes?","w1":"Where are my shoes.","w2":"where are my shoes?","why":"A question ends with a question mark and starts with a capital letter."},{"correct":"The cat licked its paw.","w1":"The cat licked it's paw.","w2":"the cat licked its paw","why":"\"Its\" shows the paw belongs to the cat (no apostrophe)."},{"correct":"We saw a big elephant.","w1":"We saw a big Elephant.","w2":"We saw an big elephant.","why":"Use \"a\" before a word that starts with a consonant sound like \"big.\""},{"correct":"She ate an orange.","w1":"She ate a orange.","w2":"she ate an orange","why":"Use \"an\" before a vowel sound like the \"o\" in \"orange.\""},{"correct":"They are happy today.","w1":"They is happy today.","w2":"they are happy today","why":"Use \"are\" with \"they,\" and start with a capital letter."},{"correct":"I like dogs and cats.","w1":"I like dogs and cats","w2":"i like dogs and cats.","why":"Capitalize \"I\" and end the statement with a period."},{"correct":"The boy runs fast.","w1":"The boy run fast.","w2":"the boy runs fast","why":"Add \"s\" to the verb for \"the boy\" (he runs), and capitalize the start."},{"correct":"Please close the door.","w1":"please close the door.","w2":"Please close the door","why":"A command starts with a capital letter and ends with a period."},{"correct":"My mom is a nurse.","w1":"My mom is a Nurse.","w2":"My mom is a nurse","why":"\"Nurse\" is a common noun, so it is not capitalized; end with a period."},{"correct":"We have three balloons.","w1":"We have three balloon.","w2":"we have three balloons","why":"Use the plural \"balloons\" after the number three."},{"correct":"Tom and I played outside.","w1":"Tom and me played outside.","w2":"tom and i played outside.","why":"Use \"I\" as the subject, and capitalize names and \"I.\""},{"correct":"That is a beautiful flower.","w1":"That is a beautiful flower","w2":"that is a beautiful flower.","why":"Start with a capital letter and end with a period."},{"correct":"Can I have some water?","w1":"Can I have some water.","w2":"can i have some water?","why":"A question ends with a question mark; capitalize the start and \"I.\""},{"correct":"The baby is sleeping.","w1":"The baby are sleeping.","w2":"the baby is sleeping","why":"Use \"is\" with a single baby, and capitalize the first word."},{"correct":"We read books at school.","w1":"We reads books at school.","w2":"we read books at school","why":"With \"we,\" use \"read\" (not \"reads\"), and capitalize the start."},{"correct":"I saw two birds.","w1":"I saw to birds.","w2":"i saw two birds.","why":"\"Two\" is the number 2; capitalize \"I\" and end with a period."},{"correct":"She has long hair.","w1":"She have long hair.","w2":"she has long hair","why":"Use \"has\" with \"she,\" and start with a capital letter."},{"correct":"What a great game!","w1":"what a great game!","w2":"What a great game.","why":"An exclamation shows strong feeling and ends with an exclamation mark."},{"correct":"The sun is hot.","w1":"The sun are hot.","w2":"the sun is hot","why":"Use \"is\" with \"the sun,\" and capitalize the first word."},{"correct":"My friends are nice.","w1":"My friends is nice.","w2":"my friends are nice","why":"Use \"are\" with \"friends,\" and start with a capital letter."},{"correct":"He likes to swim.","w1":"He like to swim.","w2":"he likes to swim","why":"Add \"s\" for \"he likes,\" and capitalize the first word."}],"build":[{"s":"The cat sat on the mat."},{"s":"We like to play games."},{"s":"My dog runs very fast."},{"s":"She has a red ball."},{"s":"Birds fly in the blue sky."},{"s":"I eat lunch at noon."},{"s":"The sun is very bright."},{"s":"He read a good book."},{"s":"We went to the park."},{"s":"My friend has a cat."},{"s":"The baby is sleeping now."},{"s":"Please give me the pen."},{"s":"They play outside every day."},{"s":"I see a big tree."},{"s":"The fish swims in water."},{"s":"We sing songs in class."},{"s":"She wears a warm coat."},{"s":"The ball rolled down the hill."},{"s":"My mom made some soup."},{"s":"I like apples and grapes."},{"s":"The bird built a small nest."},{"s":"We watched a funny show."},{"s":"He kicked the soccer ball."},{"s":"The rain fell all day."},{"s":"I drew a yellow star."},{"s":"She found her lost shoe."},{"s":"The puppy chased its tail."},{"s":"We planted seeds in spring."}],"tricky":[{"s":"I have ___ cookies in my bag.","right":"two","w1":"too","w2":"to","why":"\"Two\" is the number 2."},{"s":"We are going ___ the beach.","right":"to","w1":"too","w2":"two","why":"\"To\" shows where you are going."},{"s":"Can you ___ the music?","right":"hear","w1":"here","w2":"hair","why":"\"Hear\" means to listen with your ears."},{"s":"___ shoes are by the door.","right":"Your","w1":"You're","w2":"Yore","why":"\"Your\" shows the shoes belong to you."},{"s":"I ___ how to ride a bike.","right":"know","w1":"no","w2":"now","why":"\"Know\" means to understand something."},{"s":"The sky is bright ___.","right":"blue","w1":"blew","w2":"bleu","why":"\"Blue\" is the color."},{"s":"Please write the ___ answer.","right":"right","w1":"write","w2":"rite","why":"\"Right\" means correct."},{"s":"I can ___ the ocean from here.","right":"see","w1":"sea","w2":"sigh","why":"\"See\" means to look at with your eyes."},{"s":"They lost ___ keys at the park.","right":"their","w1":"there","w2":"they're","why":"\"Their\" shows the keys belong to them."},{"s":"She ate ___ apple for a snack.","right":"an","w1":"a","w2":"and","why":"Use \"an\" before a vowel sound like \"a\" in apple."},{"s":"We have ___ dog named Max.","right":"a","w1":"an","w2":"the","why":"Use \"a\" before a consonant sound like \"d\" in dog."},{"s":"Put the book over ___.","right":"there","w1":"their","w2":"they're","why":"\"There\" tells where something is."},{"s":"I am taller ___ my sister.","right":"than","w1":"then","w2":"that","why":"\"Than\" is used to compare two things."},{"s":"The wind ___ my hat away.","right":"blew","w1":"blue","w2":"bloo","why":"\"Blew\" is the past tense of \"blow.\""},{"s":"We have ___ more minute to play.","right":"one","w1":"won","w2":"wun","why":"\"One\" is the number 1."},{"s":"___ going to be a fun day.","right":"It's","w1":"Its","w2":"Its'","why":"\"It's\" means \"it is.\""},{"s":"I have ___ much homework.","right":"too","w1":"to","w2":"two","why":"\"Too\" means more than enough."},{"s":"He waved his hand to say ___.","right":"hi","w1":"high","w2":"hie","why":"\"Hi\" is a friendly greeting."},{"s":"The dog wagged ___ tail.","right":"its","w1":"it's","w2":"its'","why":"\"Its\" shows the tail belongs to the dog (no apostrophe)."},{"s":"We will meet in an ___.","right":"hour","w1":"our","w2":"are","why":"An \"hour\" is sixty minutes of time."},{"s":"Please be ___ when you cross.","right":"here","w1":"hear","w2":"hare","why":"\"Here\" means in this place."},{"s":"I ate the ___ piece of cake.","right":"whole","w1":"hole","w2":"howl","why":"\"Whole\" means the entire thing."},{"s":"She has a pet ___.","right":"bear","w1":"bare","w2":"bair","why":"A \"bear\" is the animal."},{"s":"We ___ the game last night.","right":"won","w1":"one","w2":"wone","why":"\"Won\" is the past tense of \"win.\""},{"s":"___ you ready to go?","right":"Are","w1":"Our","w2":"Hour","why":"\"Are\" is used with \"you.\""},{"s":"The mail is ___ for you.","right":"for","w1":"four","w2":"fore","why":"\"For\" shows who something is meant for."},{"s":"I will ___ you a letter.","right":"write","w1":"right","w2":"rite","why":"\"Write\" means to put words on paper."},{"s":"There are ___ birds in the tree.","right":"four","w1":"for","w2":"fore","why":"\"Four\" is the number 4."}]},"middle":{"pos":[{"pos":"noun","s":"Her {courage} amazed everyone."},{"pos":"verb","s":"The scientist {observed} the reaction."},{"pos":"adjective","s":"It was an {enormous} mistake."},{"pos":"adverb","s":"She answered {confidently}."},{"pos":"pronoun","s":"{Everyone} enjoyed the trip."},{"pos":"preposition","s":"The cat hid {under} the table."},{"pos":"conjunction","s":"I wanted to go, {but} it rained."},{"pos":"interjection","s":"{Wow}, that was amazing!"},{"pos":"noun","s":"His {patience} finally ran out."},{"pos":"verb","s":"They {analyzed} the data carefully."},{"pos":"adjective","s":"The {ancient} ruins stood silent."},{"pos":"adverb","s":"He spoke {eloquently} to the crowd."},{"pos":"pronoun","s":"{Nobody} knew the answer."},{"pos":"preposition","s":"We walked {through} the forest."},{"pos":"conjunction","s":"She studied hard, {so} she passed."},{"pos":"interjection","s":"{Ouch}, that really hurt!"},{"pos":"noun","s":"The {decision} was difficult."},{"pos":"verb","s":"The crowd {cheered} loudly."},{"pos":"adjective","s":"A {curious} student asked questions."},{"pos":"adverb","s":"The river flowed {gently}."},{"pos":"pronoun","s":"{Which} do you prefer?"},{"pos":"preposition","s":"The book is {between} the lamps."},{"pos":"conjunction","s":"We can leave now {or} wait here."},{"pos":"interjection","s":"{Hooray}, we finally won!"},{"pos":"noun","s":"Their {friendship} grew stronger."},{"pos":"verb","s":"He {whispered} the secret."},{"pos":"adjective","s":"The lecture was {tedious}."},{"pos":"adverb","s":"She {rarely} complains."},{"pos":"pronoun","s":"They blamed {themselves}."},{"pos":"preposition","s":"He sat {beside} the river."},{"pos":"conjunction","s":"I will help {because} you asked."},{"pos":"noun","s":"The team showed great {determination}."}],"fix":[{"correct":"She doesn't like spinach.","w1":"She don't like spinach.","w2":"she doesn't like spinach","why":"Use \"doesn't\" with \"she,\" and begin with a capital letter."},{"correct":"It's going to rain today.","w1":"Its going to rain today.","w2":"Its' going to rain today.","why":"\"It's\" is short for \"it is\" and needs an apostrophe."},{"correct":"They're leaving for the concert.","w1":"Their leaving for the concert.","w2":"There leaving for the concert.","why":"\"They're\" means \"they are.\""},{"correct":"The dog wagged its tail.","w1":"The dog wagged it's tail.","w2":"The dog wagged its' tail.","why":"\"Its\" (no apostrophe) shows the tail belongs to the dog."},{"correct":"I could have finished sooner.","w1":"I could of finished sooner.","w2":"I could have finished sooner","why":"The correct phrase is \"could have,\" not \"could of.\""},{"correct":"We bought apples, oranges, and pears.","w1":"We bought apples oranges and pears.","w2":"We bought apples, oranges and pears,","why":"Use commas to separate items in a list."},{"correct":"Each of the students has a book.","w1":"Each of the students have a book.","w2":"each of the students has a book","why":"\"Each\" is singular, so use \"has.\""},{"correct":"Between you and me, it was easy.","w1":"Between you and I, it was easy.","w2":"between you and me, it was easy","why":"After \"between,\" use \"me,\" not \"I.\""},{"correct":"She is taller than her brother.","w1":"She is taller then her brother.","w2":"She is taller than her brother","why":"Use \"than\" for comparing; \"then\" is about time."},{"correct":"Please accept this gift.","w1":"Please except this gift.","w2":"please accept this gift","why":"\"Accept\" means to receive; \"except\" means to leave out."},{"correct":"The principal spoke to us.","w1":"The principle spoke to us.","w2":"the principal spoke to us","why":"The school leader is the \"principal\" (pal)."},{"correct":"Whose backpack is this?","w1":"Who's backpack is this?","w2":"whose backpack is this?","why":"\"Whose\" shows possession; \"who's\" means \"who is.\""},{"correct":"I was tired, so I went to bed.","w1":"I was tired I went to bed.","w2":"I was tired, I went to bed.","why":"Join two complete thoughts with a comma and a word like \"so.\""},{"correct":"We have fewer books this year.","w1":"We have less books this year.","w2":"we have fewer books this year","why":"Use \"fewer\" for things you can count, like books."},{"correct":"He ran faster than ever before.","w1":"He ran more fast than ever before.","w2":"he ran faster than ever before","why":"The comparative of \"fast\" is \"faster.\""},{"correct":"The shoes were too loose.","w1":"The shoes were too lose.","w2":"The shoes were to loose.","why":"\"Loose\" means not tight; \"lose\" means to misplace."},{"correct":"After the movie ended, we left.","w1":"After the movie ended we left.","w2":"after the movie ended, we left","why":"Put a comma after an opening phrase like \"After the movie ended.\""},{"correct":"My sister and I cooked dinner.","w1":"My sister and me cooked dinner.","w2":"my sister and I cooked dinner.","why":"Use \"I\" as part of the subject doing the action."},{"correct":"The weather affects my mood.","w1":"The weather effects my mood.","w2":"the weather affects my mood","why":"\"Affects\" is the verb; \"effect\" is usually a noun."},{"correct":"She has already passed the test.","w1":"She has already past the test.","w2":"she has already passed the test","why":"\"Passed\" is the past tense verb; \"past\" means before now."},{"correct":"There are many reasons to read.","w1":"Their are many reasons to read.","w2":"They're are many reasons to read.","why":"\"There\" points out that something exists."},{"correct":"We met on Monday in July.","w1":"We met on monday in july.","w2":"We met on Monday in July","why":"Capitalize days and months: \"Monday\" and \"July.\""},{"correct":"Neither answer is correct.","w1":"Neither answers are correct.","w2":"neither answer is correct","why":"\"Neither\" is singular, so use \"answer is.\""},{"correct":"You're going to love this book.","w1":"Your going to love this book.","w2":"Youre going to love this book.","why":"\"You're\" means \"you are\" and needs an apostrophe."},{"correct":"The team played its best game.","w1":"The team played it's best game.","w2":"The team played their best game.","why":"A single team takes \"its\" (no apostrophe)."},{"correct":"He gave the prize to her and me.","w1":"He gave the prize to her and I.","w2":"he gave the prize to her and me","why":"After \"to,\" use object words \"her and me.\""},{"correct":"I have done my homework.","w1":"I have did my homework.","w2":"i have done my homework","why":"With \"have,\" use \"done,\" not \"did.\""},{"correct":"Stop, or you will be late.","w1":"Stop or you will be late","w2":"stop, or you will be late.","why":"Use a comma before \"or\" when it joins two complete thoughts."}],"build":[{"s":"After the rain stopped, we went outside."},{"s":"She studied hard because the test mattered."},{"s":"The curious student asked many questions."},{"s":"Although it was late, they kept working."},{"s":"My favorite season is colorful autumn."},{"s":"The river flowed gently through the valley."},{"s":"We should leave before the storm arrives."},{"s":"He spoke clearly so everyone could hear."},{"s":"The ancient castle stood on the hill."},{"s":"Reading every night improves your vocabulary."},{"s":"The scientist recorded her careful observations."},{"s":"Despite the cold, the hikers continued upward."},{"s":"Our team practiced until the sun set."},{"s":"The author described the forest in detail."},{"s":"She whispered the answer to her friend."},{"s":"When the bell rang, the students cheered."},{"s":"The brave firefighter rescued the frightened kitten."},{"s":"We discussed the problem and found a solution."},{"s":"His determination inspired the entire class."},{"s":"The melody drifted softly across the lake."},{"s":"Because she practiced daily, her skills improved."},{"s":"The mysterious letter arrived without a name."},{"s":"They explored the cave with bright flashlights."},{"s":"The chef prepared a delicious three-course meal."},{"s":"Honesty is the foundation of true friendship."},{"s":"The committee voted to approve the plan."},{"s":"A gentle breeze carried the autumn leaves."},{"s":"The detective examined every tiny clue carefully."}],"tricky":[{"s":"The dog hurt ___ paw on a rock.","right":"its","w1":"it's","w2":"its'","why":"\"Its\" shows the paw belongs to the dog (no apostrophe)."},{"s":"___ almost time for the show to start.","right":"It's","w1":"Its","w2":"Its'","why":"\"It's\" means \"it is.\""},{"s":"They forgot ___ umbrellas at home.","right":"their","w1":"there","w2":"they're","why":"\"Their\" shows the umbrellas belong to them."},{"s":"I think ___ going to win the match.","right":"they're","w1":"their","w2":"there","why":"\"They're\" means \"they are.\""},{"s":"Is this ___ jacket on the chair?","right":"your","w1":"you're","w2":"yore","why":"\"Your\" shows the jacket belongs to you."},{"s":"I believe ___ ready for the test.","right":"you're","w1":"your","w2":"yore","why":"\"You're\" means \"you are.\""},{"s":"This rain will ___ our plans.","right":"affect","w1":"effect","w2":"effekt","why":"\"Affect\" is the verb that means to influence."},{"s":"The new rule had a big ___.","right":"effect","w1":"affect","w2":"affekt","why":"\"Effect\" is the noun that means a result."},{"s":"She is kinder ___ anyone I know.","right":"than","w1":"then","w2":"thann","why":"\"Than\" is used to compare."},{"s":"We ate dinner and ___ watched a film.","right":"then","w1":"than","w2":"thenn","why":"\"Then\" tells what happened next."},{"s":"Everyone came ___ my brother.","right":"except","w1":"accept","w2":"exept","why":"\"Except\" means leaving someone out."},{"s":"Please ___ my sincere apology.","right":"accept","w1":"except","w2":"acept","why":"\"Accept\" means to receive willingly."},{"s":"___ jacket is hanging by the door?","right":"Whose","w1":"Who's","w2":"Whos","why":"\"Whose\" asks who something belongs to."},{"s":"___ knocking at the front door?","right":"Who's","w1":"Whose","w2":"Whos","why":"\"Who's\" means \"who is.\""},{"s":"Be careful not to ___ your ticket.","right":"lose","w1":"loose","w2":"loze","why":"\"Lose\" means to misplace something."},{"s":"This bracelet feels a bit ___.","right":"loose","w1":"lose","w2":"looce","why":"\"Loose\" means not tight."},{"s":"We have ___ chairs than we need.","right":"fewer","w1":"less","w2":"lesser","why":"Use \"fewer\" for things you can count."},{"s":"There is ___ noise in the library now.","right":"less","w1":"fewer","w2":"lesser","why":"Use \"less\" for things you cannot count."},{"s":"The runners had already ___ the finish line.","right":"passed","w1":"past","w2":"paste","why":"\"Passed\" is the past-tense verb."},{"s":"We walked ___ the old bakery.","right":"past","w1":"passed","w2":"paste","why":"\"Past\" means by or beyond a place."},{"s":"The ___ of the school gave a speech.","right":"principal","w1":"principle","w2":"principel","why":"The school's leader is the \"principal.\""},{"s":"Honesty is an important ___ to live by.","right":"principle","w1":"principal","w2":"principel","why":"A \"principle\" is a basic rule or belief."},{"s":"That color is a nice ___ to your shirt.","right":"complement","w1":"compliment","w2":"complimant","why":"\"Complement\" means something that completes."},{"s":"She gave me a kind ___ about my work.","right":"compliment","w1":"complement","w2":"complimment","why":"A \"compliment\" is praise."},{"s":"The train remained ___ at the station.","right":"stationary","w1":"stationery","w2":"stationairy","why":"\"Stationary\" means not moving."},{"s":"I bought new ___ to write my letters.","right":"stationery","w1":"stationary","w2":"stationary-e","why":"\"Stationery\" is writing paper and envelopes."},{"s":"You should have ___ the directions first.","right":"read","w1":"red","w2":"readed","why":"\"Read\" (past tense) is correct after \"have.\""},{"s":"He would have ___ if you had asked.","right":"helped","w1":"help","w2":"holp","why":"With \"have,\" use the past participle \"helped.\""}]}};
+
+/* Friendly part-of-speech explanations */
+const POS_INFO = {
+  noun:"a person, place, thing, or idea",
+  verb:"an action or a state of being",
+  adjective:"a word that describes a noun",
+  adverb:"a word that describes a verb (often how, when, or where)",
+  pronoun:"a word that takes the place of a noun",
+  preposition:"a word that shows position or relationship",
+  conjunction:"a word that joins words or ideas",
+  interjection:"a short word that shows sudden feeling"
+};
+const POS_ELEM = ["noun","verb","adjective","adverb","pronoun"];
+const POS_MID  = ["noun","verb","adjective","adverb","pronoun","preposition","conjunction","interjection"];
+
+/* ============ STATE ============ */
+let level = "elementary";
+let score = 0;
+let currentGame = null;
+
+const $ = s => document.querySelector(s);
+const menu = $("#menu"), stage = $("#stage"), panel = $("#panel");
+const scoreVal = $("#scoreVal"), wordcount = $("#wordcount");
+
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const setScore = n => { score=n; scoreVal.textContent=n; };
+const addScore = n => setScore(score+n);
+
+/* ============ ITEM SELECTION ============ */
+/* A fresh batch is chosen at random every time the page loads. Reload the
+   page to get a brand-new set of challenges. The picks are made once per
+   page load (cached below) so a game stays consistent while you play it. */
+const ITEMS_PER_GAME = 10;
+
+const _pick = {};
+function dailyItems(game){
+  const key = game + ":" + level;
+  if(_pick[key]) return _pick[key];
+  const pool = DATA[level][game] || [];
+  const n = Math.min(ITEMS_PER_GAME, pool.length);
+  const set = shuffle(pool).slice(0, n);
+  _pick[key] = set;
+  return set;
+}
+
+function updateCount(){
+  wordcount.textContent = `✨ A fresh set every time you reload the page`;
+}
+
+/* ============ LEVEL TOGGLE ============ */
+document.querySelectorAll(".level").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll(".level").forEach(x=>x.setAttribute("aria-pressed","false"));
+    b.setAttribute("aria-pressed","true");
+    level = b.dataset.level;
+    updateCount();
+    if(currentGame) startGame(currentGame);
+  });
+});
+
+/* ============ NAV ============ */
+document.querySelectorAll(".game-card").forEach(c=>{
+  c.addEventListener("click",()=>startGame(c.dataset.game));
+});
+$("#backBtn").addEventListener("click",goMenu);
+
+function goMenu(){
+  currentGame=null;
+  stage.classList.remove("on");
+  menu.style.display="grid";
+  document.querySelector("header").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function startGame(game){
+  currentGame=game;
+  setScore(0);
+  menu.style.display="none";
+  stage.classList.add("on");
+  ({pos:gamePOS, fix:gameFix, build:gameBuild, tricky:gameTricky})[game]();
+}
+
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ============ 1. PARTS OF SPEECH ============ */
+function gamePOS(){
+  const order = dailyItems("pos");
+  const posSet = level==="elementary" ? POS_ELEM : POS_MID;
+  let i=0, correct=0;
+  function render(){
+    const c = order[i];
+    const sentence = esc(c.s).replace(/\{(.+?)\}/, '<span class="hl">$1</span>');
+    const distractors = shuffle(posSet.filter(p=>p!==c.pos)).slice(0,3);
+    const opts = shuffle([c.pos, ...distractors]);
+    panel.innerHTML = `
+      <h2 class="gtitle">🏷️ Parts of Speech</h2>
+      <p class="ghint">Question ${i+1} of ${order.length} — what part of speech is the highlighted word?</p>
+      <div class="progress"><span style="width:${(i/order.length)*100}%"></span></div>
+      <div class="prompt"><div class="small">Name the highlighted word</div><div class="sentence">${sentence}</div></div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="fb"></div>`;
+    const box=$("#choices");
+    opts.forEach(p=>{
+      const b=document.createElement("button");
+      b.className="choice"; b.textContent=p.charAt(0).toUpperCase()+p.slice(1);
+      b.addEventListener("click",()=>pick(b,p,c));
+      box.appendChild(b);
+    });
+  }
+  function pick(btn,p,c){
+    [...$("#choices").children].forEach(b=>b.disabled=true);
+    const fb=$("#fb"), word=(c.s.match(/\{(.+?)\}/)||[])[1]||"";
+    if(p===c.pos){
+      btn.classList.add("right"); fb.textContent="Correct! ⭐"; fb.className="feedback good";
+      correct++; addScore(2); burst();
+    } else {
+      btn.classList.add("wrong");
+      [...$("#choices").children].forEach(b=>{ if(b.textContent.toLowerCase()===c.pos)b.classList.add("right"); });
+      fb.textContent="Not quite"; fb.className="feedback bad";
+    }
+    const why=document.createElement("div");
+    why.className="why";
+    why.innerHTML=`<b>"${esc(word)}"</b> is a <b>${c.pos}</b> — ${POS_INFO[c.pos]}.`;
+    panel.appendChild(why);
+    next();
+  }
+  function next(){
+    setTimeout(()=>{
+      if(i<order.length-1){ i++; render(); }
+      else winScreen(correct===order.length?"🏆":"👍","Quiz complete!",`You got ${correct} of ${order.length} correct.`);
+    },1500);
+  }
+  render();
+}
+
+/* ============ 2. FIX IT ============ */
+function gameFix(){
+  const order = dailyItems("fix");
+  let i=0, correct=0;
+  function render(){
+    const c = order[i];
+    const opts = shuffle([{t:c.correct,ok:true},{t:c.w1,ok:false},{t:c.w2,ok:false}]);
+    panel.innerHTML = `
+      <h2 class="gtitle">🔧 Fix It</h2>
+      <p class="ghint">Question ${i+1} of ${order.length} — which sentence is written correctly?</p>
+      <div class="progress"><span style="width:${(i/order.length)*100}%"></span></div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="fb"></div>`;
+    const box=$("#choices");
+    opts.forEach(o=>{
+      const b=document.createElement("button");
+      b.className="choice"; b.textContent=o.t;
+      b.addEventListener("click",()=>pick(b,o,c));
+      box.appendChild(b);
+    });
+  }
+  function pick(btn,o,c){
+    [...$("#choices").children].forEach(b=>b.disabled=true);
+    const fb=$("#fb");
+    if(o.ok){
+      btn.classList.add("right"); fb.textContent="Correct! ⭐"; fb.className="feedback good";
+      correct++; addScore(2); burst();
+    } else {
+      btn.classList.add("wrong");
+      [...$("#choices").children].forEach(b=>{ if(b.textContent===c.correct)b.classList.add("right"); });
+      fb.textContent="Not quite"; fb.className="feedback bad";
+    }
+    const why=document.createElement("div");
+    why.className="why"; why.innerHTML=`<b>Why:</b> ${esc(c.why)}`;
+    panel.appendChild(why);
+    setTimeout(()=>{
+      if(i<order.length-1){ i++; render(); }
+      else winScreen(correct===order.length?"🏆":"👍","Quiz complete!",`You got ${correct} of ${order.length} correct.`);
+    },1700);
+  }
+  render();
+}
+
+/* ============ 3. SENTENCE BUILDER ============ */
+function gameBuild(){
+  const order = dailyItems("build");
+  let i=0, done=0;
+  function render(){
+    const c = order[i];
+    const tokens = c.s.split(" ");
+    let scrambled = shuffle(tokens.map((w,idx)=>({w,idx})));
+    if(scrambled.every((t,k)=>t.idx===k) && tokens.length>1){ scrambled = scrambled.reverse(); }
+    let placed=[]; // array of token objects in chosen order
+    panel.innerHTML = `
+      <h2 class="gtitle">🧱 Sentence Builder</h2>
+      <p class="ghint">Sentence ${i+1} of ${order.length} — tap the words in the right order.</p>
+      <div class="progress"><span style="width:${(i/order.length)*100}%"></span></div>
+      <div class="build-area">
+        <div class="answer-row" id="answer" aria-label="Your sentence"></div>
+        <div class="bank" id="bank"></div>
+        <div class="controls">
+          <button class="btn ghost" id="reset">↺ Start over</button>
+        </div>
+        <div class="feedback" id="fb"></div>
+      </div>`;
+    const bank=$("#bank"), answer=$("#answer"), fb=$("#fb");
+
+    function drawBank(){
+      bank.innerHTML="";
+      scrambled.forEach((tok)=>{
+        const b=document.createElement("button");
+        b.className="word-tile"+(tok.used?" placed":"");
+        b.textContent=tok.w; b.disabled=!!tok.used;
+        b.addEventListener("click",()=>{ if(tok.used)return; tok.used=true; placed.push(tok); update(); });
+        bank.appendChild(b);
+      });
+    }
+    function drawAnswer(){
+      answer.innerHTML="";
+      placed.forEach((tok,pos)=>{
+        const b=document.createElement("button");
+        b.className="word-tile placed";
+        b.textContent=tok.w;
+        b.title="Tap to remove";
+        b.addEventListener("click",()=>{ if(answer.classList.contains("done"))return; tok.used=false; placed.splice(pos,1); update(); });
+        answer.appendChild(b);
+      });
+    }
+    function update(){
+      drawBank(); drawAnswer();
+      if(placed.length===tokens.length){
+        const ok = placed.every((t,k)=>t.idx===k);
+        if(ok){
+          answer.classList.add("done");
+          [...answer.children].forEach(b=>b.classList.add("locked"));
+          fb.textContent="Perfect sentence! ⭐"; fb.className="feedback good";
+          done++; addScore(3); burst();
+          $("#reset").disabled=true;
+          setTimeout(()=>{
+            if(i<order.length-1){ i++; render(); }
+            else winScreen(done===order.length?"🏆":"🌟","Great writing!",`You built ${done} of ${order.length} sentences correctly.`);
+          },1300);
+        } else {
+          fb.textContent="Close! Check the word order and try again."; fb.className="feedback bad";
+        }
+      } else {
+        fb.textContent=""; fb.className="feedback";
+      }
+    }
+    $("#reset").addEventListener("click",()=>{ scrambled.forEach(t=>t.used=false); placed=[]; answer.classList.remove("done"); update(); });
+    update();
+  }
+  render();
+}
+
+/* ============ 4. TRICKY WORDS ============ */
+function gameTricky(){
+  const order = dailyItems("tricky");
+  let i=0, correct=0;
+  function render(){
+    const c = order[i];
+    const sentence = esc(c.s).replace("___", '<span class="blank">_____</span>');
+    const opts = shuffle([{t:c.right,ok:true},{t:c.w1,ok:false},{t:c.w2,ok:false}]);
+    panel.innerHTML = `
+      <h2 class="gtitle">🎯 Tricky Words</h2>
+      <p class="ghint">Question ${i+1} of ${order.length} — choose the word that fills the blank.</p>
+      <div class="progress"><span style="width:${(i/order.length)*100}%"></span></div>
+      <div class="prompt"><div class="small">Fill in the blank</div><div class="sentence">${sentence}</div></div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="fb"></div>`;
+    const box=$("#choices");
+    opts.forEach(o=>{
+      const b=document.createElement("button");
+      b.className="choice"; b.textContent=o.t;
+      b.addEventListener("click",()=>pick(b,o,c));
+      box.appendChild(b);
+    });
+  }
+  function pick(btn,o,c){
+    [...$("#choices").children].forEach(b=>b.disabled=true);
+    const fb=$("#fb");
+    if(o.ok){
+      btn.classList.add("right"); fb.textContent="Correct! ⭐"; fb.className="feedback good";
+      correct++; addScore(2); burst();
+    } else {
+      btn.classList.add("wrong");
+      [...$("#choices").children].forEach(b=>{ if(b.textContent===c.right)b.classList.add("right"); });
+      fb.textContent="Not quite"; fb.className="feedback bad";
+    }
+    const why=document.createElement("div");
+    why.className="why"; why.innerHTML=`<b>${esc(c.right)}:</b> ${esc(c.why)}`;
+    panel.appendChild(why);
+    setTimeout(()=>{
+      if(i<order.length-1){ i++; render(); }
+      else winScreen(correct===order.length?"🏆":"👍","Quiz complete!",`You got ${correct} of ${order.length} correct.`);
+    },1600);
+  }
+  render();
+}
+
+/* ============ WIN SCREEN ============ */
+function winScreen(emoji,title,sub){
+  burst(true);
+  panel.innerHTML=`
+    <div class="win">
+      <div class="em">${emoji}</div>
+      <h3>${title}</h3>
+      <p>${sub}</p>
+      <p>You earned <strong>${score}</strong> stars ⭐</p>
+      <div class="controls">
+        <button class="btn" id="again">Play again</button>
+        <button class="btn ghost" id="menuBtn">Other games</button>
+      </div>
+    </div>`;
+  $("#again").addEventListener("click",()=>startGame(currentGame));
+  $("#menuBtn").addEventListener("click",goMenu);
+}
+
+/* ============ CONFETTI ============ */
+const cv=$("#confetti"), ctx=cv.getContext("2d");
+let parts=[];
+function resize(){cv.width=innerWidth;cv.height=innerHeight;}
+addEventListener("resize",resize); resize();
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function burst(big){
+  if(reduced)return;
+  const colors=["#5B8DEF","#FFCE3D","#FF6B9D","#21C0A8","#4DABF7"];
+  const n=big?120:34;
+  for(let k=0;k<n;k++){
+    parts.push({x:innerWidth/2,y:innerHeight*0.35,
+      vx:(Math.random()-.5)*(big?14:9),vy:(Math.random()*-1-(big?7:5)),
+      g:.3,s:6+Math.random()*7,c:colors[(Math.random()*colors.length)|0],
+      rot:Math.random()*6,vr:(Math.random()-.5)*.3,life:90});
+  }
+  if(!raf)loop();
+}
+let raf=null;
+function loop(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life--;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.c;
+    ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);ctx.restore();});
+  parts=parts.filter(p=>p.life>0&&p.y<cv.height+20);
+  if(parts.length)raf=requestAnimationFrame(loop); else {raf=null;ctx.clearRect(0,0,cv.width,cv.height);}
+}
+
+/* ============ INIT ============ */
+updateCount();
+</script>
